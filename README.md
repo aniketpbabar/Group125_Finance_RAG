@@ -25,3 +25,7 @@ Finance & Investment Research
 
 ## Project Status
 In Progress
+
+## Retrieval setup and run guide
+
+Follow the [team run guide](RUN_RETRIEVAL_DESIGN.md) to set up the pipeline, run the smoke test, and build or query a FAISS index.
