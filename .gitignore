@@ -1,0 +1,39 @@
+# Member 1 corpus, validation artifacts, and source comparison copies
+/dataset/
+/verification/
+
+# Downloaded literature and duplicate reference copies
+/literature_review/papers/
+/literature_review/individual_reviews/
+*.zip
+
+# Python environments, caches, and build output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+build/
+dist/
+*.egg-info/
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+
+# Generated vector indexes and local run output
+/chroma_db/
+/vector_store/
+*.faiss
+*.log
+
+# Operating system and Office temporary files
+.DS_Store
+Thumbs.db
+~$*
