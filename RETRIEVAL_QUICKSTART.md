@@ -11,7 +11,7 @@ git clone https://github.com/kumarashish33/Group125_Finance_RAG.git
 cd Group125_Finance_RAG
 ```
 
-The repository contains the code and tests. The Member 1 handover ZIP, corpus files, generated vector indexes, and virtual environments are shared or created locally. The smoke test and manual example generate their own synthetic documents.
+The repository includes a ready-to-query FAISS bundle at `indexes/finance-approved.zip`. It contains searchable text and metadata from the 19 approved sources. The original corpus, local builds, and virtual environments stay outside Git.
 
 ## 2. Set up Python and Tesseract
 
@@ -49,7 +49,17 @@ tesseract --list-langs
 
 The commands below use PowerShell. On macOS or Linux, replace `& $python` with `python` after activation and pass `--tesseract tesseract` for OCR.
 
-## 3. Run the synthetic smoke test
+## 3. Query the prebuilt finance index
+
+After installing the Python dependencies, run this from the project root. The first query may download the public MiniLM model.
+
+```powershell
+& $python ingestion_retrieval.py query --store indexes/finance-approved.zip --k 5 "How did the drivers of imported inflation shift from the COVID-19 pandemic to the West Asia conflict?"
+```
+
+The included index has 4,164 chunks from 11 PDFs, four original charts, and four TXT summaries. Tesseract is needed when running OCR tests or rebuilding from source documents. To integrate the existing bundle into the application, see [Integrate with the application](#7-integrate-with-the-application).
+
+## 4. Run the synthetic smoke test
 
 The first command exercises TXT and native PDFs. The second also tests a PNG and an image-only PDF. Set `$python` and `$tesseract` again if you open a new PowerShell session.
 
@@ -60,7 +70,7 @@ The first command exercises TXT and native PDFs. The second also tests a PNG and
 
 The OCR-enabled test should report five chunks and an empty `issues` list. The expected document and PDF page should appear at rank 1 on each of the five cases. The script reports Hit@1, Hit@3, and MRR@3 and removes its temporary test files when it finishes.
 
-## 4. Build and query a persistent test index
+## 5. Build and query a persistent test index
 
 Create two fictional finance notes and a test manifest under the Git-ignored `vector_store/` directory.
 
@@ -86,11 +96,11 @@ market.txt,TEST-MARKET,test,synthetic
 
 The index command should report two chunks with no issues. The first result should be `TEST-POLICY` and contain the passage about **25 basis points**. Run only the query command for each new question. Rebuild the index when the source files or indexing configuration change.
 
-## 5. Index the team corpus after approval
+## 6. Rebuild the finance index from approved sources
 
 1. Obtain Member 1's handover ZIP privately from the team. Put its `dataset/` directory in the project root.
 2. Obtain the current ingestion manifest from the teammate maintaining it or prepare one from the handover inventory. The local manifest is Git-ignored. Use paths relative to `dataset/` and give each original a unique `document_id`.
-3. Set `use=approved` and `verification_status=approved` only for sources approved by the team. Leave pending sources as `use=pending`. The current local handover manifest has 19 pending records. The pipeline excludes working copies under `pending_review/` and generated `_OCR.txt` copies.
+3. Set `use=approved` and `verification_status=approved` only for sources approved by the team. Leave pending sources as `use=pending`. The pipeline excludes working copies under `pending_review/` and generated `_OCR.txt` copies.
 4. If known, include `document_title`, `publisher`, `source_url`, `publication_date`, and `document_type`. For each PDF, use `scanned_pages` to list known scanned pages with one-based page numbers separated by semicolons. Use `none` for PDFs confirmed to need no OCR. A blank value attempts OCR on pages without extractable text.
 
 After approval, build the corpus index and review the reported exclusions and extraction issues before handing it off.
@@ -100,16 +110,16 @@ After approval, build the corpus index and review the reported exclusions and ex
 & $python ingestion_retrieval.py query --store vector_store/finance-approved.zip --k 5 "What evidence explains the change in inflation?"
 ```
 
-Evaluate the approved index with labeled finance questions. Check the source page and exact wording of numeric evidence, and record retrieval ranks and misses. Share the generated index with Member 3 through the team's private handoff channel or ask them to rebuild it from the same corpus and manifest.
+Evaluate the approved index with labeled finance questions. Check the source page and exact wording of numeric evidence, and record retrieval ranks and misses. Keep experimental rebuilds in `vector_store/`. Replace the checked-in index only when the team is ready to distribute a new version.
 
-## 6. Integrate with Member 3's workflow
+## 7. Integrate with the application
 
 Load the index once when the application starts and reuse the retriever for each question or rewritten query. Run the application with the same Python environment used for the smoke test.
 
 ```python
 from ingestion_retrieval import Retriever
 
-retriever = Retriever("vector_store/finance-approved.zip")
+retriever = Retriever("indexes/finance-approved.zip")
 hits = retriever.search("What evidence explains the change in inflation?", k=5)
 ```
 

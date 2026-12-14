@@ -6,6 +6,7 @@
 /literature_review/papers/
 /literature_review/individual_reviews/
 *.zip
+!/indexes/finance-approved.zip
 
 # Python environments, caches, and build output
 .venv/
